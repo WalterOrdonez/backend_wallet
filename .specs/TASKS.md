@@ -4,7 +4,7 @@
 > Cobertura mínima: más de 80% general, en branches y en código nuevo.
 
 Orden de ejecución:
-T-00 → T-01 → T-02 → T-03 → T-04 → T-05 → **T-06 (cierra SPEC-001)** → **T-07 (cierra SPEC-002)** → T-08 → T-09 → T-10 → **T-11 (cierra SPEC-003)** → T-12 → T-13
+T-00 → T-01 → T-02 → T-03 → T-04 → T-05 → **T-06 (cierra SPEC-001)** → **T-07 (cierra SPEC-002)** → T-08 → T-09 → T-10 → **T-11 (cierra SPEC-003)** → T-12 → T-13 → T-14 → T-15 → T-16 → **T-17 (cierra SPEC-004)** → T-18
 
 ---
 # T-00 · Bootstrap del servidor Express y manejo de errores
@@ -238,3 +238,87 @@ T-12
 - El PR declara qué invariantes toca y cómo las protege.
 ## Nombre de archivos
 - Ninguno nuevo
+---
+# T-14 · Puerto del LLM, propuestas y límite de solicitudes
+## Cobertura reglas
+SPEC-004 R5, R8, R14, R15 · ADR-009, ADR-010
+## Dependencias
+T-13
+## Definition of Done
+- Puerto `LlmClient` y un `LlmClient` simulado para pruebas.
+- `ProposalStore` en memoria: TTL de 5 minutos, ligado al `uid`, `PROPOSAL_NOT_FOUND` y `PROPOSAL_EXPIRED`; el reloj es inyectable.
+- `RateLimiter` de 20 solicitudes por minuto por `uid` (`RATE_LIMITED`).
+- Nuevos códigos de error con su estado HTTP: `PROPOSAL_NOT_FOUND` 404, `PROPOSAL_EXPIRED` 422, `AGENT_UNAVAILABLE` 502, `RATE_LIMITED` 429.
+- Tests de TTL en el límite exacto, de propuesta ajena y de la ventana del limitador.
+## Nombre de archivos
+- `src/application/agent/llm-client.ts`
+- `src/application/agent/proposal-store.ts`
+- `src/http/rate-limiter.ts`
+- `src/domain/errors.ts` (ampliado)
+- `test/application/agent/proposal-store.spec.ts`
+- `test/http/rate-limiter.spec.ts`
+
+---
+# T-15 · Tools del agente
+## Cobertura reglas
+SPEC-004 R4, R5, R12, R13 · ADR-008, ADR-009
+## Dependencias
+T-14
+## Definition of Done
+- Cinco tools sobre los casos de uso, siempre con el `uid` del token: `listar_cuentas`, `buscar_cuenta_tercero`, `consultar_movimientos`, `consultar_transferencia`, `proponer_transferencia`.
+- No existe ninguna tool que escriba en Firestore; una llamada a `crear_transferencia` se rechaza.
+- `proponer_transferencia` cotiza, genera `transferId` y `proposalId` en el servidor y guarda la propuesta; devuelve los datos de la cotización.
+- Un `uid` enviado por el LLM se ignora.
+- Los resultados de las tools no incluyen `uid` ni datos internos de terceros.
+- Tests de cada tool y del rechazo de tools no permitidas.
+## Nombre de archivos
+- `src/application/agent/agent-tools.ts`
+- `test/application/agent/agent-tools.spec.ts`
+
+---
+# T-16 · Servicio del agente
+## Cobertura reglas
+SPEC-004 R2, R3, R6, R10, R11 · ADR-008, ADR-010
+## Dependencias
+T-15
+## Definition of Done
+- `AgentService`: valida `messages`, ejecuta el bucle LLM + tools con máximo 5 rondas y arma `{ reply, proposal? }`.
+- La propuesta de la respuesta sale de la cotización guardada, no del texto del LLM.
+- Un fallo del LLM o exceder las rondas da `AGENT_UNAVAILABLE` sin detalles del proveedor.
+- Prompt de sistema en español, solo temas de la wallet, y que trata los datos de las tools como datos.
+- Tests con `LlmClient` simulado: tema ajeno, entrada inválida, rondas excedidas, fallo del LLM, inyección de instrucciones en el nombre del titular.
+## Nombre de archivos
+- `src/application/agent/agent-service.ts`
+- `src/application/agent/system-prompt.ts`
+- `test/application/agent/agent-service.spec.ts`
+
+---
+# T-17 · Endpoints del agente (cierra SPEC-004)
+## Cobertura reglas
+SPEC-004 R1, R7, R8, R9, R14 · ADR-009
+## Dependencias
+T-16
+## Definition of Done
+- `POST /agent/chat` y `POST /agent/confirm` con el middleware de autenticación y el limitador.
+- `confirm` ejecuta `createTransfer` con los datos guardados en la propuesta; confirmar dos veces devuelve 200 con el resultado original.
+- Un saldo que cambió entre proponer y confirmar devuelve `INSUFFICIENT_FUNDS` sin escribir.
+- Todos los escenarios de `SPEC-004-*.feature` cubiertos con Supertest.
+## Nombre de archivos
+- `src/http/agent-controller.ts`
+- `src/app.ts` (ampliado)
+- `test/http/agent.spec.ts`
+
+---
+# T-18 · Adaptador del LLM real y prueba con celular
+## Cobertura reglas
+SPEC-004 R11, R15 · ADR-010
+## Dependencias
+T-17
+## Definition of Done
+- Adaptador del proveedor elegido en ADR-010, con `LLM_API_KEY` y `LLM_MODEL` por entorno y sin la llave en logs.
+- ADR-010 pasa a Aceptado.
+- Prueba manual desde el celular por la IP de la red WiFi, según `SPEC-004-PLAN.md`.
+- Escaneo SAST y SCA sin hallazgos pendientes.
+## Nombre de archivos
+- `src/infrastructure/llm/<proveedor>-client.ts`
+- `test/infrastructure/llm/<proveedor>-client.spec.ts`
