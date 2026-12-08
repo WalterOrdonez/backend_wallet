@@ -1,43 +1,42 @@
 {
-    "name":  "backend_wallet",
-    "version":  "1.0.0",
-    "description":  "",
-    "main":  "dist/src/server.js",
-    "scripts":  {
-                    "build":  "tsc",
-                    "start":  "node dist/src/server.js",
-                    "dev":  "ts-node-dev --respawn src/server.ts",
-                    "test":  "jest",
-                    "test:cov":  "jest --coverage",
-                    "mcp":  "node dist/src/mcp/main.js"
-                },
-    "repository":  {
-                       "type":  "git",
-                       "url":  "git+https://github.com/WalterOrdonez/backend_wallet.git"
-                   },
-    "keywords":  [
-
-                 ],
-    "type":  "commonjs",
-    "bugs":  {
-                 "url":  "https://github.com/WalterOrdonez/backend_wallet/issues"
-             },
-    "homepage":  "https://github.com/WalterOrdonez/backend_wallet#readme",
-    "dependencies":  {
-                         "@modelcontextprotocol/sdk":  "^1.32.2",
-                         "express":  "^5.3.0",
-                         "firebase-admin":  "^14.5.1",
-                         "zod":  "^4.6.7"
-                     },
-    "devDependencies":  {
-                            "@types/express":  "^5.0.6",
-                            "@types/jest":  "^30.0.0",
-                            "@types/node":  "^26.6.11",
-                            "@types/supertest":  "^7.2.1",
-                            "jest":  "^30.5.2",
-                            "supertest":  "^7.3.2",
-                            "ts-jest":  "^29.4.15",
-                            "ts-node-dev":  "^2.0.0",
-                            "typescript":  "^5.9.3"
-                        }
+    "name": "backend_wallet",
+    "version": "1.0.0",
+    "description": "",
+    "main": "dist/src/server.js",
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/src/server.js",
+        "dev": "ts-node-dev --respawn src/server.ts",
+        "test": "jest",
+        "test:cov": "jest --coverage",
+        "mcp": "node dist/src/mcp/main.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/WalterOrdonez/backend_wallet.git"
+    },
+    "keywords": [],
+    "type": "commonjs",
+    "bugs": {
+        "url": "https://github.com/WalterOrdonez/backend_wallet/issues"
+    },
+    "homepage": "https://github.com/WalterOrdonez/backend_wallet#readme",
+    "dependencies": {
+        "@anthropic-ai/sdk": "^1.18.0",
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "express": "^5.3.0",
+        "firebase-admin": "^14.5.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/express": "^5.0.6",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^26.6.11",
+        "@types/supertest": "^7.2.1",
+        "jest": "^30.5.2",
+        "supertest": "^7.3.2",
+        "ts-jest": "^29.4.15",
+        "ts-node-dev": "^2.0.0",
+        "typescript": "^5.9.3"
+    }
 }
