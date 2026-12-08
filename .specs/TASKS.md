@@ -80,7 +80,7 @@ T-00, T-01
 ---
 # T-04 · Identidad del titular
 ## Cobertura reglas
-ADR-007 (propuesto) · SPEC-001 R1
+ADR-007 · SPEC-001 R1
 ## Dependencias
 T-00
 ## Definition of Done
@@ -88,7 +88,6 @@ T-00
 - Token ausente, inválido o vencido → `UNAUTHENTICATED` (401).
 - Ninguna ruta lee un `uid` del cuerpo o de la URL.
 - Tests con verificador simulado en RED→GREEN.
-- **Bloqueada hasta que Walter confirme ADR-007.**
 ## Nombre de archivos
 - `src/http/auth-middleware.ts`
 - `test/http/auth-middleware.spec.ts`

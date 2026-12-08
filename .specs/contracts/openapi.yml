@@ -105,7 +105,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: ID token de Firebase Auth del titular (ADR-007, propuesto)
+      description: ID token de Firebase Auth del titular (ADR-007)
   responses:
     Error:
       description: Error de dominio o de validación
@@ -162,7 +162,7 @@ components:
         transferId: { type: string }
         type: { type: string, enum: [own, third_party] }
         status: { type: string, enum: [approved] }
-        reference: { type: string }
+        reference: { type: string, description: 'Primeros 8 caracteres del transferId' }
         date: { type: string, format: date-time }
         rate: { type: number }
         sourceProductId: { type: string }

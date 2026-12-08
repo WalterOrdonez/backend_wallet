@@ -7,6 +7,7 @@ Escenario: Transferencia entre mis cuentas en la misma moneda (R1, R8, R9, R11)
     Entonces el saldo de "A" es 90000 centavos y el de "B" es 30000 centavos
     Y se crean "transfers/{id}", "{id}_debit" y "{id}_credit"
     Y la transferencia queda "approved" con tasa 1
+    Y la referencia son los primeros 8 caracteres del id de la transferencia
 
 Escenario: Transferencia a un tercero por número de cuenta (R1, R7, R9)
     Cuando transfiero 5000 centavos de "A" a la cuenta "9999"
@@ -106,6 +107,7 @@ Escenario: Mismo id con datos distintos (R10)
 Escenario: Los documentos escritos son los mismos que escribe la app (R12, R13, R14)
     Cuando transfiero 1050 centavos de "A" a "B"
     Entonces "transfers/{id}" tiene amount 10.5 y status "approved"
+    Y su reference son los primeros 8 caracteres del id
     Y "{id}_debit" tiene type "debit" y title "Transferencia enviada"
     Y "{id}_credit" tiene type "credit" y title "Transferencia recibida"
     Y ambas transacciones tienen el campo transferId

@@ -22,7 +22,7 @@ R9. La operación es atómica: en una sola `runTransaction` se escriben cinco do
 R10. Es idempotente por `transferId`: el mismo id con los mismos datos devuelve el resultado original sin escribir; el mismo id con datos distintos da `IDEMPOTENCY_CONFLICT`. Los ids de las transacciones son `{id}_debit` y `{id}_credit`. _(INV-2)_
 R11. Toda transferencia exitosa queda `approved`. Las rechazadas no escriben ningún documento. Un error no clasificado devuelve `INTERNAL`. _(INV-2)_
 ### Documentos que se escriben
-R12. `users/{uid}/transfers/{id}` guarda: `type` (`own` o `third_party`), `status`, `reference`, `date` (hora del servidor), `rate`, `sourceProductId`, `sourceAccountNumber`, `sourceCurrency`, `amount`, `destinationUid`, `destinationProductId`, `destinationAccountNumber`, `destinationCurrency`, `destinationAmount`.
+R12. `users/{uid}/transfers/{id}` guarda: `type` (`own` o `third_party`), `status`, `reference` (los primeros 8 caracteres del `transferId`), `date` (hora del servidor), `rate`, `sourceProductId`, `sourceAccountNumber`, `sourceCurrency`, `amount`, `destinationUid`, `destinationProductId`, `destinationAccountNumber`, `destinationCurrency`, `destinationAmount`.
 R13. Las transacciones llevan `transferId`, `type` (`debit` o `credit`), `status` `approved`, `currency` y `amount` de su lado, y un `title` fijo: "Transferencia enviada" o "Transferencia recibida". La transacción de débito vive en el producto origen y la de crédito en el producto destino (aunque sea de otro usuario).
 R14. Los saldos y los montos se guardan con 2 decimales (`centavos / 100`). _(ADR-003)_
 

@@ -1,5 +1,5 @@
 # ADR-007 · Identidad del titular en las llamadas
-- **Estado:** Propuesto (pendiente de confirmar con Walter)
+- **Estado:** Aceptado
 - **Invariante:** INV-1
 - **Specs:** SPEC-001 (R1), SPEC-003 (R1, R4, R5)
 
@@ -8,7 +8,7 @@ Cada operación actúa sobre las cuentas de un usuario (`users/{uid}`). Como el 
 aplica reglas, el backend debe saber con certeza quién es el titular y no confiar en un
 `uid` enviado en el cuerpo.
 
-## Decisión propuesta
+## Decisión
 - El MCP envía el **ID token de Firebase Auth** del titular en `Authorization: Bearer`.
 - El backend lo verifica con `verifyIdToken` y usa el `uid` resultante. Ninguna ruta acepta
   un `uid` en el cuerpo o en la URL.
