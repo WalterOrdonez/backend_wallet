@@ -37,7 +37,7 @@ Flutter (celular)                      Backend                                  
 - `src/application/agent/llm-client.ts`, `agent-service.ts`, `agent-tools.ts`, `proposal-store.ts`
 - `src/http/agent-controller.ts`, `src/http/rate-limiter.ts`
 - `test/application/agent/*.spec.ts`, `test/http/agent.spec.ts`
-- El adaptador del proveedor real se escribe cuando se decida ADR-010.
+- El adaptador de Claude (ADR-010) se escribe en T-18.
 
 ## Probar con el celular físico en la red WiFi
 1. Averiguar la IP de la PC: `ipconfig` (IPv4 del adaptador WiFi, ej. `192.168.1.25`).

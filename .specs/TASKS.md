@@ -315,10 +315,9 @@ SPEC-004 R11, R15 · ADR-010
 ## Dependencias
 T-17
 ## Definition of Done
-- Adaptador del proveedor elegido en ADR-010, con `LLM_API_KEY` y `LLM_MODEL` por entorno y sin la llave en logs.
-- ADR-010 pasa a Aceptado.
+- Adaptador de Claude (Anthropic) según ADR-010, con `LLM_API_KEY` y `LLM_MODEL` por entorno y sin la llave en logs.
 - Prueba manual desde el celular por la IP de la red WiFi, según `SPEC-004-PLAN.md`.
 - Escaneo SAST y SCA sin hallazgos pendientes.
 ## Nombre de archivos
-- `src/infrastructure/llm/<proveedor>-client.ts`
-- `test/infrastructure/llm/<proveedor>-client.spec.ts`
+- `src/infrastructure/llm/claude-client.ts`
+- `test/infrastructure/llm/claude-client.spec.ts`
