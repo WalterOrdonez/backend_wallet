@@ -1,0 +1,208 @@
+openapi: 3.0.3
+info:
+  title: Wallet Transfers API
+  version: 3.0.0
+  description: >
+    Puente entre el servidor MCP y Firestore. Misma estructura de datos que el frontend.
+    Montos en centavos enteros (amountMinor). Monedas: quetzal y usd. Tasa fija: 8 quetzales por 1 dólar.
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+paths:
+  /accounts:
+    get:
+      summary: Lista las cuentas del titular (SPEC-003 R1)
+      responses:
+        '200':
+          description: Cuentas del titular
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Error' }
+  /accounts/{productId}/transactions:
+    get:
+      summary: Movimientos de una cuenta propia (SPEC-003 R5)
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Movimientos, del más reciente al más antiguo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Transaction' }
+        '404': { $ref: '#/components/responses/Error' }
+  /directory/{accountNumber}:
+    get:
+      summary: Busca la cuenta de un tercero (SPEC-003 R2)
+      parameters:
+        - { name: accountNumber, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Titular enmascarado y moneda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DirectoryEntry' }
+        '404': { $ref: '#/components/responses/Error' }
+  /transfers/quote:
+    post:
+      summary: Previsualiza una transferencia sin escribir (SPEC-003 R3)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransferQuoteRequest' }
+      responses:
+        '200':
+          description: Cotización
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransferQuote' }
+        '422': { $ref: '#/components/responses/Error' }
+  /transfers:
+    post:
+      summary: Crea una transferencia, con o sin conversión (SPEC-001, SPEC-002)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransferRequest' }
+      responses:
+        '201':
+          description: Transferencia creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransferResult' }
+        '200':
+          description: Reintento idempotente, resultado original
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransferResult' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /transfers/{transferId}:
+    get:
+      summary: Consulta una transferencia del titular (SPEC-003 R4)
+      parameters:
+        - { name: transferId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Transferencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransferResult' }
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: ID token de Firebase Auth del titular (ADR-007, propuesto)
+  responses:
+    Error:
+      description: Error de dominio o de validación
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResult' }
+  schemas:
+    Currency:
+      type: string
+      enum: [quetzal, usd]
+    Account:
+      type: object
+      required: [productId, accountNumber, currency, balanceMinor]
+      properties:
+        productId: { type: string }
+        accountNumber: { type: string }
+        currency: { $ref: '#/components/schemas/Currency' }
+        balanceMinor: { type: integer, minimum: 0 }
+    DirectoryEntry:
+      type: object
+      required: [holderName, currency]
+      properties:
+        holderName: { type: string, example: 'Walter O.' }
+        currency: { $ref: '#/components/schemas/Currency' }
+    TransferQuoteRequest:
+      type: object
+      required: [sourceProductId, amountMinor]
+      properties:
+        sourceProductId: { type: string }
+        destinationProductId: { type: string, description: 'Cuenta propia. Excluyente con destinationAccountNumber.' }
+        destinationAccountNumber: { type: string, description: 'Cuenta de tercero. Excluyente con destinationProductId.' }
+        amountMinor: { type: integer, minimum: 1, description: 'Centavos en la moneda del origen' }
+    TransferRequest:
+      allOf:
+        - $ref: '#/components/schemas/TransferQuoteRequest'
+        - type: object
+          required: [transferId]
+          properties:
+            transferId: { type: string, description: 'Llave de idempotencia (ADR-002)' }
+    TransferQuote:
+      type: object
+      required: [amountMinor, destinationAmountMinor, rate, sourceCurrency, destinationCurrency]
+      properties:
+        amountMinor: { type: integer }
+        destinationAmountMinor: { type: integer }
+        rate: { type: number, description: '1 si misma moneda, 8 si hay conversión' }
+        sourceCurrency: { $ref: '#/components/schemas/Currency' }
+        destinationCurrency: { $ref: '#/components/schemas/Currency' }
+        destinationHolderName: { type: string, example: 'Walter O.' }
+    TransferResult:
+      type: object
+      required: [transferId, type, status, reference, date, rate, sourceProductId, sourceCurrency, amountMinor, destinationCurrency, destinationAmountMinor]
+      properties:
+        transferId: { type: string }
+        type: { type: string, enum: [own, third_party] }
+        status: { type: string, enum: [approved] }
+        reference: { type: string }
+        date: { type: string, format: date-time }
+        rate: { type: number }
+        sourceProductId: { type: string }
+        sourceAccountNumber: { type: string }
+        sourceCurrency: { $ref: '#/components/schemas/Currency' }
+        amountMinor: { type: integer }
+        destinationAccountNumber: { type: string }
+        destinationCurrency: { $ref: '#/components/schemas/Currency' }
+        destinationAmountMinor: { type: integer }
+        destinationHolderName: { type: string, description: 'Enmascarado en terceros' }
+    Transaction:
+      type: object
+      required: [id, date, title, amountMinor, currency, type, status]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date-time }
+        title: { type: string }
+        amountMinor: { type: integer }
+        currency: { $ref: '#/components/schemas/Currency' }
+        type: { type: string, enum: [debit, credit] }
+        status: { type: string, enum: [approved] }
+        transferId: { type: string }
+    ErrorResult:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          enum:
+            - UNAUTHENTICATED
+            - INVALID_REQUEST
+            - INVALID_AMOUNT
+            - PRODUCT_NOT_FOUND
+            - INVALID_PRODUCT_TYPE
+            - ACCOUNT_NOT_FOUND
+            - TRANSFER_NOT_FOUND
+            - SAME_ACCOUNT
+            - UNSUPPORTED_CURRENCY
+            - AMOUNT_OVER_LIMIT
+            - INSUFFICIENT_FUNDS
+            - IDEMPOTENCY_CONFLICT
+            - INTERNAL
+        message: { type: string, description: 'Genérico; nunca detalles internos' }
